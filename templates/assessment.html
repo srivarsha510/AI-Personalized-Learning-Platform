@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Assessments | LearnWise{% endblock %}{% block content %}
+<main class="page"><span class="eyebrow">PRACTICE ZONE</span><h1>Choose a subject</h1><p class="muted">Each quiz selects up to five questions at random. Your score is saved to your dashboard.</p>
+<div class="subject-grid">{% for subject in subjects %}<article class="subject-card"><span class="eyebrow">SUBJECT QUIZ</span><h2>{{ subject }}</h2><p>Test your understanding and identify what to revise next.</p><a class="btn" href="{{ url_for('quiz',subject=subject) }}">Start quiz →</a></article>{% endfor %}</div></main>{% endblock %}

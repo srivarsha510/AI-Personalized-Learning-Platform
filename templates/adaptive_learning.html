@@ -1,0 +1,61 @@
+
+{% extends "base.html" %}
+
+{% block title %}Adaptive Learning | LearnWise{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 950px; margin: 40px auto; padding: 20px;">
+
+    <h1>Adaptive Learning & Progress Tracking</h1>
+    <p>Understand your performance and receive personalized study recommendations.</p>
+
+    <button id="analyzeBtn" type="button">Analyze My Learning Progress</button>
+
+    <p id="statusMessage"></p>
+
+    <div id="progressContainer"></div>
+</div>
+
+<script>
+document.getElementById("analyzeBtn").addEventListener("click", async function() {
+    const button = this;
+    const status = document.getElementById("statusMessage");
+    const container = document.getElementById("progressContainer");
+
+    button.disabled = true;
+    status.textContent = "Analyzing your quiz performance...";
+    container.innerHTML = "";
+
+    try {
+        const response = await fetch("/adaptive-learning/analyze");
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to analyze progress.");
+        }
+
+        const heading = document.createElement("h2");
+        heading.textContent = "Your Learning Performance";
+        container.appendChild(heading);
+
+        const stats = document.createElement("p");
+        stats.textContent =
+            `Quizzes completed: ${data.total_quizzes} | Average score: ${data.average_percentage}%`;
+        container.appendChild(stats);
+
+        const recommendations = document.createElement("div");
+        recommendations.style.cssText =
+            "white-space: pre-wrap; padding:20px; margin-top:20px; border:1px solid #ddd; border-radius:12px;";
+        recommendations.textContent = data.recommendations;
+
+        container.appendChild(recommendations);
+        status.textContent = "Your learning analysis is ready!";
+
+    } catch (error) {
+        status.textContent = error.message;
+    } finally {
+        button.disabled = false;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Learning profile | LearnWise{% endblock %}{% block content %}
+<main class="page narrow"><span class="eyebrow">PERSONALIZATION</span><h1>Your learning profile</h1><p class="muted">Add your learning preferences and study details to support personalized guidance.</p>
+<form method="post" class="profile-form">
+<div class="form-grid"><div><label>Age</label><input type="number" name="age" min="13" max="100" value="{{ profile.age if profile else '' }}"></div>
+<div><label>Gender</label><select name="gender"><option>Prefer not to say</option><option>Female</option><option>Male</option><option>Other</option></select></div>
+<div><label>Education level</label><select name="education_level"><option>Undergraduate</option><option>Postgraduate</option><option>School</option><option>Other</option></select></div>
+<div><label>Learning style</label><select name="learning_style"><option>Visual</option><option>Auditory</option><option>Reading/Writing</option><option>Kinesthetic</option></select></div>
+<div><label>Previous GPA</label><input type="number" step="0.01" min="0" max="10" name="previous_gpa" value="{{ profile.previous_gpa if profile else '' }}"></div>
+<div><label>Completed modules</label><input type="number" min="0" name="completed_modules" value="{{ profile.completed_modules if profile else 0 }}"></div>
+<div><label>Average time per module (minutes)</label><input type="number" step="0.1" min="0" name="avg_time_per_module" value="{{ profile.avg_time_per_module if profile else 0 }}"></div>
+<div><label>Engagement score (0–100)</label><input type="number" step="0.1" min="0" max="100" name="engagement_score" value="{{ profile.engagement_score if profile else 0 }}"></div>
+<div><label>Distraction events</label><input type="number" min="0" name="distraction_events" value="{{ profile.distraction_events if profile else 0 }}"></div>
+<div><label>Feedback score (0–100)</label><input type="number" step="0.1" min="0" max="100" name="feedback_score" value="{{ profile.feedback_score if profile else 0 }}"></div>
+<div><label>Difficulty level</label><select name="contextual_difficulty_level"><option>Medium</option><option>Easy</option><option>Hard</option></select></div>
+<div><label>Path efficiency score (0–100)</label><input type="number" step="0.1" min="0" max="100" name="path_efficiency_score" value="{{ profile.path_efficiency_score if profile else 0 }}"></div></div>
+<button class="btn full">Save learning profile</button></form></main>{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}Quiz result | LearnWise{% endblock %}{% block content %}
+<main class="page narrow"><section class="result-card"><span class="eyebrow">ASSESSMENT COMPLETE</span><h1>{{ subject }} result</h1><div class="score">{{ percentage }}<small>%</small></div><p>You scored <strong>{{ score }} out of {{ total }}</strong>.</p>
+{% if percentage >= 80 %}<p class="result-message">Excellent work. Try a more challenging topic next.</p>{% elif percentage >= 50 %}<p class="result-message">Good progress. Review the questions you found difficult and practise again.</p>{% else %}<p class="result-message">This is a good starting point. Revisit the fundamentals and try another quiz.</p>{% endif %}
+<div class="actions center-actions"><a class="btn" href="/dashboard">View dashboard</a><a class="btn secondary" href="/assessment">Try another quiz</a></div></section></main>{% endblock %}

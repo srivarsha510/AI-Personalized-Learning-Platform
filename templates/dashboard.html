@@ -1,0 +1,62 @@
+{% extends "base.html" %}{% block title %}Dashboard | LearnWise{% endblock %}{% block content %}
+<main class="page"><div class="page-heading"><div>
+    <span class="eyebrow">YOUR OVERVIEW</span>
+    <h1>Welcome, {{ student_name }}.</h1>
+    <p class="muted">Here is how your learning is progressing.</p></div>
+    <a class="btn" href="/assessment">Start a quiz</a></div>
+<div class="stat-grid"><article class="stat"><span>Total quizzes</span>
+    <strong>{{ stats.total_quizzes }}</strong><small>Completed attempts</small></article>
+    <article class="stat"><span>Average score</span><strong>{{ stats.average_score }}%</strong><small>Across all subjects</small></article>
+    <article class="stat"><span>Best score</span><strong>{{ stats.best_score }}%</strong><small>Your personal best</small></article>
+</div>
+<section class="recommend"><div><span class="eyebrow">YOUR NEXT STEP</span><h2>{{ recommendation.title }}</h2><p>{{ recommendation.detail }}</p></div>
+    <a href="/assessment">Practice now →</a></section>
+    <section class="section">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">AI POWERED</span>
+            <h2>Recommended Courses for You</h2>
+            <p class="muted">
+                Personalized recommendations based on your learning profile
+                and quiz performance.
+            </p>
+        </div>
+    </div>
+
+    <div class="recommend">
+        <div class="course-recommendations" id="courseRecommendations"
+            data-recommendations="{{ course_recommendations | e }}">
+         </div>
+    </div>
+</section>
+<section class="section"><div class="section-heading"><div><span class="eyebrow">PERFORMANCE</span><h2>Subject-wise results</h2></div></div>
+{% if subjects %}<div class="subject-grid">{% for item in subjects %}<article class="subject-card"><div class="subject-line"><h3>{{ item.subject }}</h3>
+    <strong>{{ item.average_score }}%</strong></div><div class="progress"><i style="width:{{ item.average_score }}%"></i></div>
+    <small>{{ item.attempts }} attempt(s)</small></article>{% endfor %}</div>{% else %}
+    <div class="empty">No quiz results yet. Take your first assessment to see your progress here.</div>{% endif %}</section>
+<section class="section"><span class="eyebrow">RECENT ACTIVITY</span><h2>Quiz history</h2>{% if history %}<div class="table-wrap"><table>
+    <thead><tr><th>Subject</th><th>Score</th><th>Percentage</th><th>Date</th></tr></thead><tbody>{% for row in history %}<tr><td>{{ row.subject }}</td>
+        <td>{{ row.score }}/{{ row.total }}</td><td>{{ row.percentage }}%</td><td>{{ row.created_at }}</td></tr>{% endfor %}</tbody></table></div>
+        {% else %}<div class="empty">Your completed quizzes will appear here.</div>{% endif %}</section></main>
+        
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+        
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const container = document.getElementById("courseRecommendations");
+
+    if (!container) return;
+
+    const markdown = container.dataset.recommendations || "";
+    const html = marked.parse(markdown);
+
+    container.innerHTML = DOMPurify.sanitize(html, {
+        USE_PROFILES: { html: true }
+    });
+});
+</script>
+
+
+
+{% endblock %}

@@ -1,0 +1,199 @@
+
+{% extends "base.html" %}
+
+{% block title %}AI Learning Path | LearnWise{% endblock %}
+
+{% block content %}
+<section class="learning-path-container">
+
+    <div class="learning-path-header">
+        <p class="eyebrow">PERSONALIZED LEARNING</p>
+        <h1>Create Your Learning Path</h1>
+        <p>Tell us what you want to learn. LearnWise AI will create a personalized study roadmap for you.</p>
+    </div>
+
+    <div class="learning-path-card">
+        <form id="learningPathForm">
+
+            <label for="subject">What do you want to learn?</label>
+            <input
+                type="text"
+                id="subject"
+                placeholder="Example: Python Programming"
+                required
+            >
+
+            <label for="level">Your current knowledge level</label>
+            <select id="level" required>
+                <option value="">Select your level</option>
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+            </select>
+
+            <label for="goal">What is your learning goal?</label>
+            <textarea
+                id="goal"
+                rows="4"
+                placeholder="Example: I want to learn Python for machine learning."
+                required
+            ></textarea>
+
+            <button type="submit" id="generateBtn">
+                Generate My Learning Path
+            </button>
+
+        </form>
+    </div>
+
+    <div id="loadingMessage" hidden>
+        Creating your personalized learning path...
+    </div>
+
+    <div id="resultSection" class="learning-path-result" hidden>
+        <h2>Your Personalized Learning Roadmap</h2>
+        <div id="learningPathResult"></div>
+    </div>
+
+    <div id="errorMessage" role="alert"></div>
+
+</section>
+
+<style>
+.learning-path-container {
+    max-width: 850px;
+    margin: 50px auto;
+    padding: 20px;
+    color: #1c2923;
+}
+
+.learning-path-header {
+    margin-bottom: 30px;
+}
+
+.learning-path-header h1 {
+    font-size: 38px;
+    margin: 10px 0;
+}
+
+.learning-path-header p {
+    color: #68776f;
+    line-height: 1.7;
+}
+
+.eyebrow {
+    color: #245d45;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.learning-path-card,
+.learning-path-result {
+    background: white;
+    border: 1px solid #dce6df;
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 25px;
+}
+
+.learning-path-card label {
+    display: block;
+    margin: 18px 0 8px;
+    font-weight: 600;
+}
+
+.learning-path-card input,
+.learning-path-card select,
+.learning-path-card textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d5ded8;
+    border-radius: 9px;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+.learning-path-card button {
+    margin-top: 25px;
+    padding: 14px 22px;
+    background: #245d45;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.learning-path-card button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.learning-path-result h2 {
+    color: #245d45;
+}
+
+#learningPathResult {
+    white-space: pre-wrap;
+    line-height: 1.8;
+}
+
+#errorMessage {
+    color: #b42318;
+    margin-top: 15px;
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+<script>
+document.getElementById("learningPathForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const subject = document.getElementById("subject").value.trim();
+    const level = document.getElementById("level").value;
+    const goal = document.getElementById("goal").value.trim();
+
+    const button = document.getElementById("generateBtn");
+    const loading = document.getElementById("loadingMessage");
+    const resultSection = document.getElementById("resultSection");
+    const result = document.getElementById("learningPathResult");
+    const error = document.getElementById("errorMessage");
+
+    button.disabled = true;
+    loading.hidden = false;
+    resultSection.hidden = true;
+    error.textContent = "";
+
+    try {
+        const response = await fetch("/learning-path/generate", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                subject: subject,
+                level: level,
+                goal: goal
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to generate learning path.");
+        }
+
+        result.innerHTML = DOMPurify.sanitize(marked.parse(data.learning_path));
+        resultSection.hidden = false;
+
+    } catch (err) {
+        error.textContent = err.message;
+    } finally {
+        button.disabled = false;
+        loading.hidden = true;
+    }
+});
+</script>
+{% endblock %}

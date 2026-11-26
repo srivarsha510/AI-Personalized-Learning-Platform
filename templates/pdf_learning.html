@@ -1,0 +1,253 @@
+
+{% extends "base.html" %}
+
+{% block title %}PDF Learning | LearnWise{% endblock %}
+
+{% block content %}
+<section class="pdf-container">
+
+    <div class="pdf-header">
+        <p class="eyebrow">SMART DOCUMENT LEARNING</p>
+        <h1>Learn from Your PDF</h1>
+        <p>Upload your study material and let LearnWise AI help you understand it.</p>
+    </div>
+
+    <div class="pdf-card">
+        <form id="pdfUploadForm">
+            <label for="pdfFile">Upload your study PDF</label>
+
+            <input
+                type="file"
+                id="pdfFile"
+                accept=".pdf,application/pdf"
+                required
+            >
+
+            <button type="submit" id="uploadBtn">
+                Upload and Summarize
+            </button>
+        </form>
+    </div>
+
+    <div id="loadingMessage" hidden>
+        LearnWise AI is analyzing your PDF. Please wait...
+    </div>
+
+    <div id="summarySection" class="pdf-result" hidden>
+        <h2>PDF Summary</h2>
+        <div id="summaryResult"></div>
+    </div>
+
+    <div id="questionSection" class="pdf-card" hidden>
+        <h2>Ask Questions About Your PDF</h2>
+
+        <form id="questionForm">
+            <label for="pdfQuestion">Your question</label>
+
+            <textarea
+                id="pdfQuestion"
+                rows="3"
+                placeholder="Ask anything about your uploaded PDF..."
+                required
+            ></textarea>
+
+            <button type="submit" id="askBtn">
+                Ask LearnWise AI
+            </button>
+        </form>
+
+        <div id="answerResult"></div>
+    </div>
+
+    <div id="errorMessage" role="alert"></div>
+
+</section>
+
+<style>
+.pdf-container {
+    max-width: 850px;
+    margin: 50px auto;
+    padding: 20px;
+    color: #1c2923;
+}
+
+.pdf-header {
+    margin-bottom: 30px;
+}
+
+.pdf-header h1 {
+    font-size: 38px;
+    margin: 10px 0;
+}
+
+.pdf-header p {
+    color: #68776f;
+    line-height: 1.7;
+}
+
+.eyebrow {
+    color: #245d45;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.pdf-card,
+.pdf-result {
+    background: white;
+    border: 1px solid #dce6df;
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 25px;
+}
+
+.pdf-card label {
+    display: block;
+    margin: 15px 0 10px;
+    font-weight: 600;
+}
+
+.pdf-card input[type="file"],
+.pdf-card textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d5ded8;
+    border-radius: 9px;
+    box-sizing: border-box;
+    font: inherit;
+}
+
+.pdf-card button {
+    margin-top: 20px;
+    padding: 14px 22px;
+    background: #245d45;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.pdf-card button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.pdf-result h2,
+.pdf-card h2 {
+    color: #245d45;
+}
+
+#summaryResult,
+#answerResult {
+    white-space: pre-wrap;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+#errorMessage {
+    color: #b42318;
+    margin-top: 15px;
+}
+</style>
+
+<script>
+let uploadedPdf = false;
+
+const uploadForm = document.getElementById("pdfUploadForm");
+const questionForm = document.getElementById("questionForm");
+
+uploadForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const file = document.getElementById("pdfFile").files[0];
+    const button = document.getElementById("uploadBtn");
+    const loading = document.getElementById("loadingMessage");
+    const error = document.getElementById("errorMessage");
+
+    if (!file) {
+        error.textContent = "Please select a PDF file.";
+        return;
+    }
+
+    if (file.type !== "application/pdf" &&
+        !file.name.toLowerCase().endsWith(".pdf")) {
+        error.textContent = "Only PDF files are allowed.";
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("pdf_file", file);
+
+    button.disabled = true;
+    loading.hidden = false;
+    error.textContent = "";
+
+    try {
+        const response = await fetch("/pdf-learning/upload", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "PDF upload failed.");
+        }
+
+        document.getElementById("summaryResult").textContent = data.summary;
+        document.getElementById("summarySection").hidden = false;
+        document.getElementById("questionSection").hidden = false;
+
+        uploadedPdf = true;
+
+    } catch (err) {
+        error.textContent = err.message;
+    } finally {
+        button.disabled = false;
+        loading.hidden = true;
+    }
+});
+
+questionForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!uploadedPdf) return;
+
+    const question = document.getElementById("pdfQuestion").value.trim();
+    const button = document.getElementById("askBtn");
+    const answer = document.getElementById("answerResult");
+    const error = document.getElementById("errorMessage");
+
+    if (!question) return;
+
+    button.disabled = true;
+    error.textContent = "";
+    answer.textContent = "Thinking...";
+
+    try {
+        const response = await fetch("/pdf-learning/ask", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ question: question })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to answer your question.");
+        }
+
+        answer.textContent = data.answer;
+
+    } catch (err) {
+        answer.textContent = "";
+        error.textContent = err.message;
+    } finally {
+        button.disabled = false;
+    }
+});
+</script>
+{% endblock %}

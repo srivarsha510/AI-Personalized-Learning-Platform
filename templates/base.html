@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+    <head><meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}LearnWise{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"></head>
+<body><header class="topbar"><a class="brand" href="/">✦ LearnWise</a><nav>
+{% if session.get('student_id') %}<a href="/dashboard">Dashboard</a><a href="/assessment">Quizzes</a>
+<a href="/ai-tutor">AI Tutor</a>
+<a href="/learning-path">Learning Path</a>
+<a href="/pdf-learning">PDF Learning</a>
+<a href="/ai-quiz">AI Quiz Generator</a>
+<a href="/adaptive-learning">Progress Tracking</a>
+<a href="/profile">Learning profile</a>
+<a href="/logout">Log out</a>
+{% else %}<a href="/login">Log in</a>
+<a class="nav-cta" href="/register">Get started</a>
+{% endif %}</nav></header>
+{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}
+<div class="flash-wrap">{% for category,message in messages %}<div class="flash {{category}}">{{message}}</div>
+{% endfor %}</div>{% endif %}{% endwith %}
+{% block content %}{% endblock %}<footer>LearnWise · AI-Based Personalized Learning Platform</footer></body></html>
